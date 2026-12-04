@@ -5,20 +5,21 @@ import { AuthModule } from './auth/auth.module';
 import { BooksModule } from './books/books.module';
 import { GenresModule } from './genres/genres.module';
 import { UsersModule } from './users/users.module';
-import { ThrottlerModule } from '@nestjs/throttler'; // <-- ADD
+import { BorrowRequestsModule } from './borrow-requests/borrow-requests.module';
+import { BookingsModule } from './bookings/bookings.module';
+import { ThrottlerModule } from '@nestjs/throttler';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
-    ThrottlerModule.forRoot([{
-      ttl: 60000, // 1 minute
-      limit: 5,   // max 5 requests per minute
-    }]), // <-- ADD
+    ThrottlerModule.forRoot([{ ttl: 60000, limit: 10 }]),
     PrismaModule,
     AuthModule,
     BooksModule,
     GenresModule,
-    UsersModule, // <-- ADD
+    UsersModule,
+    BorrowRequestsModule,
+    BookingsModule,
   ],
 })
 export class AppModule {}

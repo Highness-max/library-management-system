@@ -1,5 +1,5 @@
 import { Controller, Post, Body, HttpCode, HttpStatus } from '@nestjs/common';
-import { Throttle } from '@nestjs/throttler'; // <-- ADDED
+import { Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
@@ -15,7 +15,7 @@ export class AuthController {
 
   @Post('login')
   @HttpCode(HttpStatus.OK)
-  @Throttle({ default: { limit: 3, ttl: 60000 } }) // <-- ADD (Max 3 logins per minute)
+  @Throttle({ default: { limit: 5, ttl: 60000 } }) // Max 5 logins per minute
   login(@Body() dto: LoginDto) {
     return this.authService.login(dto);
   }

@@ -1,6 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// PLP Library Management System — Prisma Schema
-// Single source of truth for: Postgres tables, TS types, validation
+// PLP Library Management System — Complete Prisma Schema
 // ─────────────────────────────────────────────────────────────
 
 generator client {
@@ -20,11 +19,12 @@ enum Role {
 }
 
 enum BorrowStatus {
-  PENDING
+  REQUESTED
   APPROVED
-  REJECTED
+  BORROWED
   RETURNED
   OVERDUE
+  CANCELLED
 }
 
 enum BookingStatus {
@@ -34,7 +34,7 @@ enum BookingStatus {
   COMPLETED
 }
 
-// ─────────────── CORE CATALOG (Week 1) ───────────────
+// ─────────────── CORE CATALOG ───────────────
 
 model User {
   id        Int      @id @default(autoincrement())
@@ -45,7 +45,6 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  // relations (used in later weeks)
   reviews        Review[]
   borrowRequests BorrowRequest[]
   bookings       Booking[]
@@ -78,8 +77,6 @@ model Book {
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
-  // A Book must reference a Genre via foreign key.
-  // onDelete: Restrict prevents deleting a Genre that still has Books.
   genre          Genre           @relation(fields: [genreId], references: [id], onDelete: Restrict)
   reviews        Review[]
   borrowRequests BorrowRequest[]
@@ -90,11 +87,9 @@ model Book {
   @@index([availableCopies])
 }
 
-// ─────────────── STRETCH DELIVERABLE (Review) ───────────────
-
 model Review {
   id        Int      @id @default(autoincrement())
-  rating    Int      // expected 1–5, enforced in DTO (Week 2)
+  rating    Int
   comment   String?
   bookId    Int
   userId    Int
@@ -104,28 +99,25 @@ model Review {
   book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  // One review per user per book
   @@unique([bookId, userId])
   @@index([bookId])
   @@index([userId])
 }
 
-// ─────────────── FORWARD-DESIGNED (Weeks 5–6) ───────────────
-// Designed now to avoid schema churn in the final week.
-// Not used by Week-1 endpoints — safe to keep.
+// ─────────────── TRANSACTIONS (WEEK 5) ───────────────
 
 model BorrowRequest {
   id          Int          @id @default(autoincrement())
   userId      Int
   bookId      Int
-  status      BorrowStatus @default(PENDING)
-  requestedAt DateTime     @default(now())
-  approvedAt  DateTime?
-  dueAt       DateTime?
-  returnedAt  DateTime?
-  notes       String?
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  bookTitle   String
+  bookAuthor  String
+  status      BorrowStatus @default(REQUESTED)
+  requestDate DateTime     @default(now())
+  dueDate     DateTime?
+  returnDate  DateTime?
+  fineAmount  Float        @default(0)
+  isPaid      Boolean      @default(false) // For the Week 5 Stretch Goal
 
   user User @relation(fields: [userId], references: [id], onDelete: Restrict)
   book Book @relation(fields: [bookId], references: [id], onDelete: Restrict)
@@ -135,9 +127,10 @@ model BorrowRequest {
   @@index([status])
 }
 
-model StudySpace {
+// Note: Renamed from StudySpace to Space to match Week 5 requirements
+model Space {
   id          Int      @id @default(autoincrement())
-  name        String
+  name        String   @unique
   capacity    Int
   location    String
   description String?
@@ -152,17 +145,18 @@ model Booking {
   id        Int           @id @default(autoincrement())
   userId    Int
   spaceId   Int
-  startTime DateTime
-  endTime   DateTime
+  date      DateTime      @db.Date
+  startTime DateTime      @db.Time
+  endTime   DateTime      @db.Time
   status    BookingStatus @default(PENDING)
   createdAt DateTime      @default(now())
   updatedAt DateTime      @updatedAt
 
-  user  User       @relation(fields: [userId], references: [id], onDelete: Restrict)
-  space StudySpace @relation(fields: [spaceId], references: [id], onDelete: Restrict)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Restrict)
+  space Space @relation(fields: [spaceId], references: [id], onDelete: Restrict)
 
   @@index([userId])
   @@index([spaceId])
-  @@index([startTime, endTime])
+  @@index([date, startTime, endTime])
   @@index([status])
 }
