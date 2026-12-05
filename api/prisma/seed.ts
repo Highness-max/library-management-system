@@ -1,4 +1,5 @@
 import { PrismaClient, Role } from '@prisma/client';
+import * as bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
@@ -28,12 +29,13 @@ async function main(): Promise<void> {
   console.log(`   ✔ ${genres.length} genres ready`);
 
   // ── 2) Users ──
-  // Note: In a real app, these passwords should be hashed. 
-  // For seeding, plain text is acceptable as long as the AuthService hashes them on login/registration.
+  // Hash the password so bcrypt.compare() works during login
+  const hashedPassword = await bcrypt.hash('password123', 10);
+
   const users = [
-    { email: 'amina@plp.ac.ke', name: 'Amina Wanjiku', password: 'password123', role: Role.LIBRARIAN },
-    { email: 'brian@plp.ac.ke', name: 'Brian Otieno', password: 'password123', role: Role.PATRON },
-    { email: 'chidi@plp.ac.ke', name: 'Chidi Okonkwo', password: 'password123', role: Role.PATRON },
+    { email: 'amina@plp.ac.ke', name: 'Amina Wanjiku', password: hashedPassword, role: Role.LIBRARIAN },
+    { email: 'brian@plp.ac.ke', name: 'Brian Otieno', password: hashedPassword, role: Role.PATRON },
+    { email: 'chidi@plp.ac.ke', name: 'Chidi Okonkwo', password: hashedPassword, role: Role.PATRON },
   ];
 
   const userIdByEmail = new Map<string, number>();
@@ -65,27 +67,21 @@ async function main(): Promise<void> {
     { title: 'The River Between', author: 'Ngũgĩ wa Thiong’o', isbn: '9780435905484', publishedYear: 1965, totalCopies: 3, availableCopies: 2, genreSlug: 'african-literature' },
     { title: 'Nervous Conditions', author: 'Tsitsi Dangarembga', isbn: '9780954702335', publishedYear: 1988, totalCopies: 3, availableCopies: 3, genreSlug: 'african-literature' },
     { title: 'Weep Not, Child', author: 'Ngũgĩ wa Thiong’o', isbn: '9780143106692', publishedYear: 1964, totalCopies: 2, availableCopies: 2, genreSlug: 'african-literature' },
-    
     { title: 'The Old Man and the Sea', author: 'Ernest Hemingway', isbn: '9780684801223', publishedYear: 1952, totalCopies: 3, availableCopies: 3, genreSlug: 'literary-fiction' },
     { title: 'Nineteen Eighty-Four', author: 'George Orwell', isbn: '9780451524935', publishedYear: 1949, totalCopies: 4, availableCopies: 1, genreSlug: 'literary-fiction' },
     { title: 'To Kill a Mockingbird', author: 'Harper Lee', isbn: '9780061120084', publishedYear: 1960, totalCopies: 4, availableCopies: 4, genreSlug: 'literary-fiction' },
-    
     { title: 'Dune', author: 'Frank Herbert', isbn: '9780441172719', publishedYear: 1965, totalCopies: 3, availableCopies: 2, genreSlug: 'science-fiction' },
     { title: 'Neuromancer', author: 'William Gibson', isbn: '9780441569595', publishedYear: 1984, totalCopies: 2, availableCopies: 2, genreSlug: 'science-fiction' },
     { title: 'The Left Hand of Darkness', author: 'Ursula K. Le Guin', isbn: '9780441478125', publishedYear: 1969, totalCopies: 2, availableCopies: 2, genreSlug: 'science-fiction' },
-    
     { title: 'Clean Code', author: 'Robert C. Martin', isbn: '9780132350884', publishedYear: 2008, totalCopies: 5, availableCopies: 5, genreSlug: 'technology' },
     { title: 'Designing Data-Intensive Applications', author: 'Martin Kleppmann', isbn: '9781449373320', publishedYear: 2017, totalCopies: 3, availableCopies: 2, genreSlug: 'technology' },
     { title: 'The Pragmatic Programmer', author: 'Andrew Hunt & David Thomas', isbn: '9780135957059', publishedYear: 2019, totalCopies: 4, availableCopies: 4, genreSlug: 'technology' },
-    
     { title: 'Zero to One', author: 'Peter Thiel', isbn: '9780804139298', publishedYear: 2014, totalCopies: 3, availableCopies: 3, genreSlug: 'business-economics' },
     { title: 'The Lean Startup', author: 'Eric Ries', isbn: '9780307887894', publishedYear: 2011, totalCopies: 3, availableCopies: 2, genreSlug: 'business-economics' },
     { title: 'Rich Dad Poor Dad', author: 'Robert T. Kiyosaki', isbn: '9781612680194', publishedYear: 1997, totalCopies: 2, availableCopies: 2, genreSlug: 'business-economics' },
-    
     { title: 'Sapiens', author: 'Yuval Noah Harari', isbn: '9780062316097', publishedYear: 2011, totalCopies: 4, availableCopies: 4, genreSlug: 'history' },
     { title: 'Guns, Germs, and Steel', author: 'Jared Diamond', isbn: '9780393317558', publishedYear: 1997, totalCopies: 2, availableCopies: 2, genreSlug: 'history' },
     { title: 'Africa: A Biography of the Continent', author: 'John Reader', isbn: '9780375700798', publishedYear: 1997, totalCopies: 2, availableCopies: 2, genreSlug: 'history' },
-    
     { title: "Harry Potter and the Philosopher's Stone", author: 'J.K. Rowling', isbn: '9780747532699', publishedYear: 1997, totalCopies: 5, availableCopies: 4, genreSlug: 'childrens-ya' },
     { title: 'The Lion, the Witch and the Wardrobe', author: 'C.S. Lewis', isbn: '9780064471046', publishedYear: 1950, totalCopies: 3, availableCopies: 3, genreSlug: 'childrens-ya' },
   ];
@@ -130,7 +126,7 @@ async function main(): Promise<void> {
   }
   console.log('   ✔ sample reviews ready');
 
-  // ── 5) Spaces (Updated from StudySpace to Space for Week 5) ──
+  // ── 5) Spaces ──
   const spaces = [
     { name: 'Quiet Study Room A', capacity: 6, location: 'Level 1 — East Wing' },
     { name: 'Group Discussion Pod B', capacity: 10, location: 'Level 2 — North' },

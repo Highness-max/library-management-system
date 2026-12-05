@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query, UseGuards, ParseIntPipe } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query, UseGuards, ParseIntPipe, Req } from '@nestjs/common';
 import { BooksService } from './books.service';
 import { CreateBookDto } from './dto/create-book.dto';
 import { UpdateBookDto } from './dto/update-book.dto';
@@ -45,5 +45,17 @@ export class BooksController {
   @Roles(Role.LIBRARIAN)
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.booksService.remove(id);
+  }
+
+  // ADVANCED FEATURE: Post a Review
+  @Post(':id/reviews')
+  @UseGuards(JwtAuthGuard)
+  addReview(
+    @Param('id', ParseIntPipe) id: number,
+    @Body('rating') rating: number,
+    @Body('comment') comment: string,
+    @Req() req: any,
+  ) {
+    return this.booksService.addReview(id, req.user.userId, rating, comment);
   }
 }

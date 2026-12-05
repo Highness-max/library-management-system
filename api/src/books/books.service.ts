@@ -15,7 +15,7 @@ export class BooksService {
     return this.prisma.book.create({
       data: {
         ...dto,
-        availableCopies: dto.totalCopies, // Initialize available copies
+        availableCopies: dto.totalCopies,
       },
       include: { genre: true },
     });
@@ -61,7 +61,13 @@ export class BooksService {
   async findOne(id: number) {
     const book = await this.prisma.book.findUnique({
       where: { id },
-      include: { genre: true, reviews: true },
+      include: { 
+        genre: true, 
+        reviews: { 
+          include: { user: { select: { name: true } } },
+          orderBy: { createdAt: 'desc' } 
+        } 
+      },
     });
     if (!book) throw new NotFoundException(`Book with ID ${id} not found`);
     return book;
@@ -83,5 +89,23 @@ export class BooksService {
     } catch (error) {
       throw new ConflictException('Cannot delete book because it has active borrow requests or reviews.');
     }
+  }
+
+  // ADVANCED FEATURE: Add Review
+  async addReview(bookId: number, userId: number, rating: number, comment?: string) {
+    const book = await this.prisma.book.findUnique({ where: { id: bookId } });
+    if (!book) throw new NotFoundException('Book not found');
+
+    const existingReview = await this.prisma.review.findUnique({
+      where: { bookId_userId: { bookId, userId } }
+    });
+
+    if (existingReview) {
+      throw new ConflictException('You have already reviewed this book');
+    }
+
+    return this.prisma.review.create({
+      data: { bookId, userId, rating, comment },
+    });
   }
 }
