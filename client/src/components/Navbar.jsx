@@ -10,7 +10,7 @@ export default function Navbar() {
 
   const handleLogout = () => {
     logout();
-    navigate('/'); // Redirect to home page after logging out
+    navigate('/');
   };
 
   return (
@@ -18,16 +18,13 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16 items-center">
           
-          {/* Logo */}
           <Link to="/" className="flex items-center gap-2">
             <Library className="h-8 w-8 text-blue-600" />
             <span className="font-extrabold text-xl tracking-tight text-gray-900">PLP Library</span>
           </Link>
 
-          {/* Right Side Navigation */}
           <div className="flex items-center space-x-6">
             
-            {/* Admin Dashboard Link (Only visible to Librarians) */}
             {user?.role === 'LIBRARIAN' && (
               <Link 
                 to="/admin" 
@@ -38,7 +35,6 @@ export default function Navbar() {
               </Link>
             )}
 
-            {/* Book Space Link */}
             <Link 
               to="/booking" 
               className="text-gray-600 hover:text-blue-600 flex items-center gap-1 font-medium transition-colors"
@@ -47,7 +43,6 @@ export default function Navbar() {
               <span className="hidden sm:inline">Book Space</span>
             </Link>
 
-            {/* Reading List Link with Badge */}
             <Link 
               to="/reading-list" 
               className="relative text-gray-600 hover:text-blue-600 transition-colors"
@@ -60,11 +55,11 @@ export default function Navbar() {
               )}
             </Link>
 
-            {/* Auth Section */}
             {user ? (
               <div className="flex items-center gap-4">
                 <span className="hidden md:block text-sm font-medium text-gray-700">
-                  Hi, {user.name.split(' ')[0]}
+                  {/* Fallback to email if name is somehow missing */}
+                  Hi, {user.name ? user.name.split(' ')[0] : user.email}
                   {user.role === 'LIBRARIAN' && (
                     <span className="ml-2 text-xs bg-purple-100 text-purple-800 py-0.5 px-2 rounded-full">
                       Librarian

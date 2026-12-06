@@ -16,7 +16,13 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     const user = await this.prisma.user.findUnique({ where: { id: payload.sub } });
     if (!user) throw new UnauthorizedException();
     
-    // This return value gets attached to req.user
-    return { userId: user.id, email: user.email, role: user.role };
+    // Return the full user object so the frontend has the name
+    return { 
+      userId: user.id, 
+      id: user.id, 
+      name: user.name, 
+      email: user.email, 
+      role: user.role 
+    };
   }
 }

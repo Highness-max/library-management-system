@@ -31,4 +31,22 @@ A production-grade, full-stack Library Management System built to support **UN S
 
 ## 📸 Screenshots
 
-_(Add screenshots of your Home page, Admin Dashboard, and Reviews section here)_
+Screen shot showing The Home Page (Catalog & Search)
+
+![alt text](The-Home-Page.png)
+
+Screenshot showing The Book Detail & Advanced Feature (Reviews)
+
+![alt text](<Book-Detail-&-Advanced-Feature-(Reviews).png>)
+
+Screenshot showing The Admin Dashboard (Role Guards)
+
+![alt text](Admin-Dashboard.png)
+
+Screenshot showing The Reading List (Context API)
+
+![alt text](<Reading-List-(Context API).png>)
+
+Screenshot showing The Space Booking Form (Protected Routes)
+
+![alt text](Space-Booking-Form-Protected-Routes.png)
