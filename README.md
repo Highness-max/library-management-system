@@ -4,8 +4,9 @@ A production-grade, full-stack Library Management System built to support **UN S
 
 ## 🚀 Live Deployment
 
-- **Frontend (Vercel):** [Insert Vercel URL Here]
-- **Backend API (Render):** [Insert Render URL Here]
+- **Frontend (Vercel):** https://library-management-system-nu-lac.vercel.app
+
+- **Backend API (Render):** https://library-management-101.onrender.com/
 
 ## ✨ Features
 
