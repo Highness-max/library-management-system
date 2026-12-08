@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
-import * as request from 'supertest';
+import request from 'supertest'; // <--- FIXED IMPORT
 import { AppModule } from './../src/app.module';
 
 describe('Library API (e2e)', () => {
@@ -13,7 +13,6 @@ describe('Library API (e2e)', () => {
 
     app = moduleFixture.createNestApplication();
     
-    // We must apply the same global settings as main.ts for the test to be accurate
     app.setGlobalPrefix('api');
     app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
     
@@ -23,8 +22,6 @@ describe('Library API (e2e)', () => {
   afterAll(async () => {
     await app.close();
   });
-
-  // --- TESTING THE RISKIEST LOGIC: ROLE GUARDS ---
 
   it('should fail with 401 Unauthorized when trying to create a book without a token', () => {
     return request(app.getHttpServer())
@@ -36,12 +33,12 @@ describe('Library API (e2e)', () => {
         totalCopies: 5,
         genreId: 1
       })
-      .expect(401); // 401 means the JwtAuthGuard blocked it
+      .expect(401);
   });
 
   it('should allow public access to the books list (GET)', () => {
     return request(app.getHttpServer())
       .get('/api/books')
-      .expect(200); // 200 means the public route works
+      .expect(200);
   });
 });
